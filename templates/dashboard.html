@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Hospital Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #e0f7fa, #fff3e0);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-size: 38px;
+            color: #2d3436;
+            margin-bottom: 25px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            font-size: 16px;
+            margin: 10px;
+            background-color: #00b894;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: #019874;
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(0, 184, 148, 0.5);
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            margin-top: 10px;
+            width: 260px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #00b894;
+            outline: none;
+        }
+
+        .table-container {
+            margin-top: 40px;
+            padding: 0 20px;
+        }
+
+        table {
+            margin: 0 auto;
+            border-collapse: collapse;
+            width: 100%;
+            max-width: 1100px;
+            background-color: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background-color: #00b894;
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .table-heading {
+            font-size: 24px;
+            color: #2d3436;
+            margin-bottom: 15px;
+        }
+
+        .no-data {
+            color: #999;
+            font-size: 18px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ✅ Added this to handle is_search fallback -->
+    {% set is_search = is_search if is_search is defined else False %}
+
+    <div class="container">
+        <h1>Welcome to the Hospital Dashboard 🏥</h1>
+
+        <!-- 🔍 Search Patient -->
+        <form action="{{ url_for('search') }}" method="post">
+            <input type="text" name="name" placeholder="Enter patient name" required>
+            <br>
+            <button type="submit" class="btn">🔎 Search Patient</button>
+        </form>
+
+        <!-- 📝 Register Patient & Back to Home -->
+        <a href="{{ url_for('register') }}" class="btn">📝 Register Patient</a>
+        <a href="{{ url_for('home') }}" class="btn">🏠 Back to Home</a>
+    </div>
+
+    {% if patients %}
+    <div class="table-container">
+        
+        <!-- ✅ Replaced heading logic to show dynamic label -->
+        <div class="table-heading">
+            📋 
+            {% if is_search %}
+                {% if patients %}
+                    {% if patients|length == 1 %}
+                        Search Result
+                    {% else %}
+                        Search Results
+                    {% endif %}
+                {% else %}
+                    No matching results found.
+                {% endif %}
+            {% else %}
+                All Registered Patients
+            {% endif %}
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    {% for key in patients[0].keys() %}
+                        <th>{{ key }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                    <tr>
+                        {% for value in patient.values() %}
+                            <td>{{ value }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ✅ Updated condition below to distinguish between search/no search -->
+    {% elif is_search %}
+    <div class="container">
+        <p class="no-data">🚫 No matching patient found for your search.</p>
+    </div>
+    {% else %}
+    <div class="container">
+        <p class="no-data">🚫 No registered patients found. Please register a patient.</p>
+    </div>
+    {% endif %}
+
+</body>
+</html>

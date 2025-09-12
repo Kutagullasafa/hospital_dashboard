@@ -1,0 +1,8 @@
+[
+    {
+        "username": "safa",
+        "password": "scrypt:32768:8:1$udssz6e1vo1JLXWo$89c7d91a31b77cd442a1a185d01dc7a47c382d557286ddcd27795a08830ecc64bb4970d8c248ee84b5d03eb64a5a3c2acebb22b2af2a2a73b95f6f48d6ca601a",
+        "security_question": "What is your pet's name?",
+        "security_answer": "Mylo"
+    }
+]

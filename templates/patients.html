@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Registered Patients - Hospital Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='patients.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to right, #e0f7fa, #f1f8e9);
+            margin: 0;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.1);
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #00b894;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .back-btn {
+            display: block;
+            margin: 20px auto;
+            width: max-content;
+            padding: 10px 20px;
+            background-color: #00b894;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .back-btn:hover {
+            background-color: #019875;
+        }
+    </style>
+</head>
+<body>
+    <h2>📋 {{ heading if heading else "List of Registered Patients" }}</h2>
+    <div style="text-align: center; margin-bottom: 20px;">
+    <a href="{{ url_for('show_patients') }}" class="back-btn">All</a>
+    <a href="{{ url_for('general_patients') }}" class="back-btn" style="background-color:#4caf50;">General</a>
+    <a href="{{ url_for('premium_patients') }}" class="back-btn" style="background-color:#ff9800;">Premium</a>
+    <a href="{{ url_for('vpi_patients') }}" class="back-btn" style="background-color:#f44336;">VPI</a>
+</div>
+
+
+
+    {% if patients %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>DOB</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Membership</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Country</th>
+                <th>State</th>
+                <th>Diagnosis</th>
+                <th>Actions</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td>{{ patient.first_name }} {{ patient.middle_name }} {{ patient.last_name }}</td>
+                <td>{{ patient.dob }}</td>
+                <td>{{ patient.age }}</td>
+                <td>{{ patient.gender }}</td>
+               <td>
+    {% set color = '#4caf50' %}
+    {% if patient.membership.lower() == 'vpi' %}
+        {% set color = '#f44336' %}
+    {% elif patient.membership.lower() == 'premium' %}
+        {% set color = '#ff9800' %}
+    {% endif %}
+    
+    <span style="padding: 4px 8px; border-radius: 4px; color: white;">
+        {{ patient.membership }}
+    </span>
+</td>
+
+
+
+                <td>{{ patient.phone }}</td>
+                <td>{{ patient.email }}</td>
+                <td>{{ patient.country }}</td>
+                <td>{{ patient.state }}</td>
+                <td>{{ patient.diagnosis }}</td>
+<td>
+    <a href="{{ url_for('edit_patient', patient_id=patient.id) }}" style="color: blue; text-decoration: underline; margin-right: 10px;">Edit</a>
+    <form action="{{ url_for('delete_patient', patient_id=patient.id) }}" method="POST" style="display:inline;">
+        <button type="submit" style="color: red; background: none; border: none; cursor: pointer;">Delete</button>
+    </form>
+</td>
+</tr>  <!-- ✅ This ends the row correctly -->
+
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p style="text-align: center; color: #777;">No patients registered yet.</p>
+    {% endif %}
+
+    <a class="back-btn" href="{{ url_for('register') }}">🔙 Register Another Patient</a>
+</body>
+</html>                
